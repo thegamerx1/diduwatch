@@ -89,7 +89,7 @@ export async function getUserAnime(token: string, userid: number) {
 					completed: entry.completedAt.year
 						? new Date(entry.completedAt.year, entry.completedAt.month - 1, entry.completedAt.day)
 						: null
-				} as AnimeEntry)
+				}) as AnimeEntry
 		)
 	);
 }
