@@ -4,8 +4,8 @@
 	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 
-	import { JWT, UserData } from '#lib/login_store.ts';
-	import { getUserData, GraphError, getUserAnime } from '#lib/api.ts';
+	import { JWT, loadUserData } from '#lib/login_store.ts';
+	import { GraphError } from '#lib/api.ts';
 	import { jwtDecode } from 'jwt-decode';
 
 	let token: string;
@@ -38,11 +38,7 @@
 
 	async function gotToken() {
 		try {
-			let user = await getUserData(token, userid);
-			let userAnime = await getUserAnime(token, user.id);
-			$UserData.user = user;
-			$UserData.list = userAnime;
-			$UserData.favourites = userAnime.filter((a) => a.isFav).map((a) => a.id);
+			await loadUserData(token, userid);
 			success();
 		} catch (e) {
 			error = e;

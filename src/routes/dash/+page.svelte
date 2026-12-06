@@ -4,7 +4,7 @@
 	import { browser } from '$app/env';
 	import { tweened } from 'svelte/motion';
 
-	import { JWT, UserData } from '#lib/login_store.ts';
+	import { JWT, UserData, loadUserData } from '#lib/login_store.ts';
 	import { getAnimeData } from '#lib/api.ts';
 
 	import AnimeItem from '#lib/AnimeItem.svelte';
@@ -20,11 +20,24 @@
 	if (browser) {
 		if (!$JWT.valid) {
 			goto(resolve('/login'));
+		} else {
+			getData();
 		}
-		getData();
 	}
 
 	async function getData() {
+		// after a reload only the token is restored
+		if ($UserData.list.length === 0) {
+			try {
+				await loadUserData($JWT.token, $JWT.userid);
+			} catch {
+				// most likely an expired or revoked token
+				$JWT = { userid: NaN, token: '', valid: false };
+				goto(resolve('/login'));
+				return;
+			}
+		}
+
 		let ids = $UserData.list
 			.filter((x) => {
 				return FILTER_VALID.includes(x.status);
