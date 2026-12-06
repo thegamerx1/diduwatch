@@ -55,6 +55,7 @@
 
 <svelte:head>
 	<title>Logging in · Did U Watch</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="hero min-h-screen bg-base-200">

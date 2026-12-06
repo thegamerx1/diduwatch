@@ -3,6 +3,10 @@
 	import { resolve } from '$app/paths';
 </script>
 
+<svelte:head>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
 <div class="flex min-h-screen flex-col bg-base-200">
 	<header class="sticky top-0 z-10 bg-base-100/90 shadow backdrop-blur">
 		<nav class="navbar mx-auto max-w-6xl px-2">

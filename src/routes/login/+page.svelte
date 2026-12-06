@@ -7,3 +7,7 @@
 		window.location.replace(login_url);
 	}
 </script>
+
+<svelte:head>
+	<meta name="robots" content="noindex" />
+</svelte:head>

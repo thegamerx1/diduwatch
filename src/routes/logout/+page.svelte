@@ -9,3 +9,7 @@
 		goto(resolve('/'));
 	}
 </script>
+
+<svelte:head>
+	<meta name="robots" content="noindex" />
+</svelte:head>
