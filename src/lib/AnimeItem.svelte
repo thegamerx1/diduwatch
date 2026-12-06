@@ -1,89 +1,75 @@
 <script lang="ts">
-	export let rels: Anime[];
+	export let anime: Anime;
+	// title of the watched anime this one follows
+	export let prequel: string;
+	export let favourite = false;
+
+	const STATUS: Partial<Record<Status, [label: string, badge: string]>> = {
+		RELEASING: ['Airing', 'badge-success'],
+		FINISHED: ['Finished', 'badge-ghost'],
+		HIATUS: ['On hiatus', 'badge-warning']
+	};
 
 	function released({ year, month }: FuzzyDate) {
-		if (!year) return 'Unknown';
+		if (!year) return null;
 		if (!month) return String(year);
-		return new Date(year, month - 1).toLocaleString(undefined, { month: 'long', year: 'numeric' });
+		return new Date(year, month - 1).toLocaleString(undefined, { month: 'short', year: 'numeric' });
 	}
+
+	$: [statusLabel, statusBadge] = STATUS[anime.status] ?? [
+		anime.status.toLowerCase(),
+		'badge-ghost'
+	];
+	$: details = [
+		anime.episodes ? `${anime.episodes} episode${anime.episodes === 1 ? '' : 's'}` : null,
+		released(anime.start)
+	].filter(Boolean);
 </script>
 
-{#each rels as anime (anime.id)}
-	<a
-		href="https://anilist.co/anime/{anime.id}"
-		target="_blank"
-		class="border-violet-400 border-opacity-60 border-2 flex flex-row shadow-xl w-full md:w-[452px] transition-all hover:cursor-pointer hover:shadow-2xl hover:scale-105"
-	>
-		<img src={anime.cover} class="h-32 w-24 shrink-0 object-cover" alt="Anime cover" />
-		<div class="p-3 text-sm overflow-hidden">
-			<p class="text-lg truncate block">{anime.title}</p>
-			<div class="grid px-2">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="feather feather-activity"
-				>
-					<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-				</svg>
-				<p class="capitalize">{anime.status.toLocaleLowerCase()}</p>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="feather feather-play"
-				>
-					<polygon points="5 3 19 12 5 21 5 3" />
-				</svg>
-				<p>{anime.episodes ?? '?'} Episodes</p>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="feather feather-package"
-				>
-					<line x1="16.5" y1="9.4" x2="7.5" y2="4.21" /><path
-						d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-					/><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line
-						x1="12"
-						y1="22.08"
-						x2="12"
-						y2="12"
+<a
+	href="https://anilist.co/anime/{anime.id}"
+	target="_blank"
+	rel="noopener noreferrer"
+	class="group flex gap-4 rounded-xl bg-base-100 p-3 shadow-md ring-1 ring-white/5 transition-shadow hover:shadow-xl hover:ring-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+>
+	<div class="aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-lg bg-base-300">
+		<img
+			src={anime.cover}
+			alt=""
+			loading="lazy"
+			class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+		/>
+	</div>
+	<div class="flex min-w-0 flex-1 flex-col">
+		<p class="flex items-center gap-1 text-xs text-base-content/60">
+			{#if favourite}
+				<svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0 fill-error" aria-label="Favourite">
+					<path
+						d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"
 					/>
 				</svg>
-				<p class="mt-auto">
-					Released on {released(anime.start)}
-				</p>
-			</div>
+			{/if}
+			<span class="truncate">Sequel to {prequel}</span>
+		</p>
+		<h2
+			class="mt-0.5 line-clamp-2 font-semibold leading-snug text-white/90 transition-colors group-hover:text-accent"
+			title={anime.title}
+		>
+			{anime.title}
+		</h2>
+		<div class="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+			<span class="badge badge-sm {statusBadge}">{statusLabel}</span>
+			{#if anime.averageScore}
+				<span class="badge badge-sm badge-outline gap-1">
+					<svg viewBox="0 0 24 24" class="h-3 w-3 fill-current" aria-hidden="true">
+						<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
+					</svg>
+					{anime.averageScore}%
+				</span>
+			{/if}
 		</div>
-	</a>
-{/each}
-
-<style>
-	.grid {
-		display: grid;
-		grid-template-columns: 18px 1fr;
-		grid-template-rows: 18px;
-		grid-gap: 0.2rem;
-	}
-	svg {
-		width: 18px;
-		height: 18px;
-	}
-</style>
+		{#if details.length > 0}
+			<p class="mt-1.5 text-xs text-base-content/60">{details.join(' · ')}</p>
+		{/if}
+	</div>
+</a>

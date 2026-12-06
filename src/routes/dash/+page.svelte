@@ -5,16 +5,55 @@
 	import { tweened } from 'svelte/motion';
 
 	import { JWT, UserData, loadUserData } from '#lib/login_store.ts';
-	import { getAnimeData } from '#lib/api.ts';
+	import { getAnimeData, GraphError } from '#lib/api.ts';
 
 	import AnimeItem from '#lib/AnimeItem.svelte';
-	let toWatch: Anime[][] = [];
+
+	interface Sequel {
+		anime: Anime;
+		prequel: string;
+		favourite: boolean;
+	}
 
 	const FILTER_WATCH: MediaListStatus[] = ['COMPLETED', 'CURRENT', 'REPEATING'];
 	const FILTER_VALID: MediaListStatus[] = ['COMPLETED', 'REPEATING'];
 	const FILTER_LIVE: Status[] = ['FINISHED', 'RELEASING'];
 
-	let barprogress = tweened(0);
+	// unknown dates sort as the oldest
+	const dateKey = ({ year, month, day }: FuzzyDate) =>
+		(year ?? 0) * 10000 + (month ?? 0) * 100 + (day ?? 0);
+
+	const SORTS = {
+		newest: {
+			label: 'Newest first',
+			compare: (a: Sequel, b: Sequel) => dateKey(b.anime.start) - dateKey(a.anime.start)
+		},
+		score: {
+			label: 'Highest rated',
+			compare: (a: Sequel, b: Sequel) => (b.anime.averageScore ?? 0) - (a.anime.averageScore ?? 0)
+		},
+		title: {
+			label: 'Title',
+			compare: (a: Sequel, b: Sequel) => a.anime.title.localeCompare(b.anime.title)
+		}
+	};
+
+	let sequels: Sequel[] = [];
+	// HIATUS and the rest never get here, FILTER_LIVE drops them
+	const FILTERS = {
+		all: { label: 'All', match: () => true },
+		airing: { label: 'Airing', match: (s: Sequel) => s.anime.status === 'RELEASING' },
+		finished: { label: 'Finished', match: (s: Sequel) => s.anime.status === 'FINISHED' }
+	};
+
+	let sort: keyof typeof SORTS = 'newest';
+	let filter: keyof typeof FILTERS = 'all';
+	let loading = true;
+	let error = '';
+
+	const barprogress = tweened(0);
+
+	$: sorted = sequels.filter(FILTERS[filter].match).sort(SORTS[sort].compare);
 
 	if (browser) {
 		if (!$JWT.valid) {
@@ -25,6 +64,11 @@
 	}
 
 	async function getData() {
+		sequels = [];
+		error = '';
+		loading = true;
+		barprogress.set(0, { duration: 0 });
+
 		// after a reload only the token is restored
 		if ($UserData.list.length === 0) {
 			try {
@@ -37,71 +81,137 @@
 			}
 		}
 
-		let ids = $UserData.list
-			.filter((x) => {
-				return FILTER_VALID.includes(x.status);
-			})
-			.map((x) => x.id);
-
+		const ids = $UserData.list.filter((x) => FILTER_VALID.includes(x.status)).map((x) => x.id);
 		const watched = new Set(
 			$UserData.list.filter((x) => FILTER_WATCH.includes(x.status)).map((x) => x.id)
 		);
 		// a sequel can be related to more than one watched anime
 		const shown = new Set<number>();
 
-		let animes = getAnimeData($JWT.token, ids);
-		for await (let { animes: anime, progress } of animes) {
-			$barprogress = progress;
-			for (let anim of anime) {
-				// for every anime watched
-				if (watched.has(anim.id)) {
+		try {
+			for await (const { animes, progress } of getAnimeData($JWT.token, ids)) {
+				$barprogress = progress;
+				const found: Sequel[] = [];
+				for (const anim of animes) {
+					if (!watched.has(anim.id)) continue;
 					// sequels that are out and not watched, whether or not they are on the list
-					let rels = anim.relations.filter(
-						(x) =>
-							x.relationType === 'SEQUEL' &&
-							FILTER_LIVE.includes(x.status) &&
-							!watched.has(x.id) &&
-							!shown.has(x.id)
-					);
-					rels.forEach((x) => shown.add(x.id));
-					// add it to the list
-					if (rels.length > 0) {
-						toWatch = [...toWatch, rels];
+					for (const rel of anim.relations) {
+						if (
+							rel.relationType === 'SEQUEL' &&
+							FILTER_LIVE.includes(rel.status) &&
+							!watched.has(rel.id) &&
+							!shown.has(rel.id)
+						) {
+							shown.add(rel.id);
+							found.push({
+								anime: rel,
+								prequel: anim.title,
+								favourite: $UserData.favourites.includes(anim.id)
+							});
+						}
 					}
 				}
+				sequels = [...sequels, ...found];
 			}
+		} catch (e) {
+			error = e instanceof GraphError ? e.errors.join(', ') : String(e);
 		}
-		$barprogress = 100;
+		loading = false;
 	}
 </script>
 
-<div class="w-full h-1">
-	<div class="bg-accent h-full" style="width: {$barprogress}%"></div>
+<svelte:head>
+	<title>Your sequels · Did U Watch</title>
+</svelte:head>
+
+<div class="h-1 w-full">
+	{#if loading}
+		<div class="h-full bg-accent transition-[width]" style="width: {$barprogress}%"></div>
+	{/if}
 </div>
-<div class="flex-1 bg-base-200">
-	<div class="gap-2 justify-center items-start flex flex-wrap p-3 mx-auto w-full">
-		{#each toWatch as rels (rels[0].id)}
-			<AnimeItem {rels} />
-		{/each}
+
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+	<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+		<div>
+			<h1 class="text-2xl font-bold text-white/90">Sequels you haven't watched</h1>
+			<p class="text-sm text-base-content/60">
+				{#if loading}
+					Checking your list…
+				{:else if sequels.length > 0}
+					{sequels.length}
+					{sequels.length === 1 ? 'sequel' : 'sequels'} already out
+				{/if}
+			</p>
+		</div>
+		{#if sequels.length > 1}
+			<div class="flex flex-wrap items-center gap-3">
+				<div class="btn-group" role="group" aria-label="Filter by status">
+					{#each Object.entries(FILTERS) as [key, { label, match }] (key)}
+						<button
+							class="btn btn-sm normal-case"
+							class:btn-active={filter === key}
+							aria-pressed={filter === key}
+							on:click={() => (filter = key as keyof typeof FILTERS)}
+						>
+							{label}
+							<span class="ml-1.5 opacity-60">{sequels.filter(match).length}</span>
+						</button>
+					{/each}
+				</div>
+				<label class="flex items-center gap-2 text-sm">
+					<span class="text-base-content/60">Sort by</span>
+					<select class="select select-bordered select-sm" bind:value={sort}>
+						{#each Object.entries(SORTS) as [key, { label }] (key)}
+							<option value={key}>{label}</option>
+						{/each}
+					</select>
+				</label>
+			</div>
+		{/if}
 	</div>
-</div>
-<footer class="footer items-center p-4 bg-neutral text-neutral-content">
-	<div class="grid-flow-col gap-4 md:place-self-center md:justify-self-end">
-		<a href="https://github.com/thegamerx1/diduwatch" aria-label="Source code on GitHub">
-			<svg
-				width="24"
-				height="24"
-				viewBox="0 0 1024 1024"
-				class="fill-current"
-				xmlns="http://www.w3.org/2000/svg"
-			>
-				<path
-					fill-rule="evenodd"
-					clip-rule="evenodd"
-					d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"
-					transform="scale(64)"
-				/>
-			</svg>
-		</a>
-	</div>
-</footer>
+
+	{#if error}
+		<div class="alert alert-error mb-5 shadow-lg">
+			<div>
+				<span>Couldn't load your sequels from AniList: {error}</span>
+			</div>
+			<div class="flex-none">
+				<button class="btn btn-sm" on:click={getData}>Try again</button>
+			</div>
+		</div>
+	{/if}
+
+	{#if sorted.length > 0 || loading}
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-4">
+			{#each sorted as { anime, prequel, favourite } (anime.id)}
+				<AnimeItem {anime} {prequel} {favourite} />
+			{/each}
+			{#if loading && sorted.length === 0}
+				{#each [1, 2, 3, 4, 5, 6] as n (n)}
+					<div class="flex animate-pulse gap-4 rounded-xl bg-base-100 p-3" aria-hidden="true">
+						<div class="aspect-[2/3] w-20 rounded-lg bg-base-300"></div>
+						<div class="flex-1 space-y-2 py-1">
+							<div class="h-3 w-1/2 rounded bg-base-300"></div>
+							<div class="h-4 w-4/5 rounded bg-base-300"></div>
+							<div class="h-4 w-1/4 rounded bg-base-300"></div>
+						</div>
+					</div>
+				{/each}
+			{/if}
+		</div>
+	{:else if sequels.length > 0}
+		<div class="py-20 text-center">
+			<h2 class="text-xl font-semibold">No {FILTERS[filter].label.toLowerCase()} sequels</h2>
+			<button class="link mt-2 text-base-content/60" on:click={() => (filter = 'all')}>
+				Show all {sequels.length}
+			</button>
+		</div>
+	{:else if !error}
+		<div class="py-20 text-center">
+			<h2 class="text-xl font-semibold">You're all caught up</h2>
+			<p class="mt-2 text-base-content/60">
+				None of the anime you finished have a new season out that you haven't started.
+			</p>
+		</div>
+	{/if}
+</main>
