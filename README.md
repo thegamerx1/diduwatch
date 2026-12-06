@@ -6,16 +6,9 @@ Easily find sequels of your favorite anime.
 
 You need Node 22.17+ and pnpm (the version is pinned in `package.json`, so `corepack enable` picks it up).
 
-The production AniList client only redirects back to the GitHub Pages site, so local logins need your own client:
+`pnpm dev` uses a separate AniList client (set in `.env.development`) that redirects to `http://localhost:3000/callback`, so keep the dev server on port 3000. To use your own client, put its ID in `.env.local`, which overrides it and is ignored by git.
 
-1. Create one at <https://anilist.co/settings/developer> with the redirect URL `http://localhost:3000/callback/`.
-2. Put its ID in `.env.local` (ignored by git):
-
-   ```bash
-   VITE_CLIENT_ID=12345
-   ```
-
-Then install and start the dev server:
+Install and start the dev server:
 
 ```bash
 pnpm install
