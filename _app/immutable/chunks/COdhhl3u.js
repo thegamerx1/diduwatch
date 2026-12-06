@@ -1,4 +1,4 @@
-import{o as e}from"./iD_pzXQP.js";import"./DYrviY11.js";var t=class extends Error{errors;original;constructor(e){super(`Query failed`),this.errors=e.errors.map(e=>e.message),this.original=e}};async function n(e,t){let n=await a(e,`
+import{o as e}from"./B2GqcemR.js";import"./DYrviY11.js";var t=class extends Error{errors;original;constructor(e){super(`Query failed`),this.errors=e.errors.map(e=>e.message),this.original=e}};async function n(e,t){let n=await a(e,`
 	query ($id: Int!) {
 		User(id: $id) {
 			id

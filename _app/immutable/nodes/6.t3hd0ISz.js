@@ -1,0 +1,1 @@
+import{D as e,k as t,m as n}from"../chunks/B2GqcemR.js";import"../chunks/Crc3TRFN.js";import"../chunks/DYrviY11.js";import{i as r}from"../chunks/COdhhl3u.js";var i=t(`<meta name="robots" content="noindex"/>`);function a(t){window.location.replace(r),n(`1x05zx6`,t=>{var n=i();e(t,n)})}export{a as component};
