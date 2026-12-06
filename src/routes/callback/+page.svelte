@@ -19,12 +19,20 @@
 	if (browser) {
 		let params = new URLSearchParams(page.url.hash.substring(1));
 		token = params.get('access_token') ?? '';
-		let decoded = jwtDecode<Decoded>(token);
-		userid = Number(decoded.sub);
-		if (userid !== NaN) {
-			gotToken();
-		} else {
+		userid = readUserId(token);
+		// no usable token, e.g. the user cancelled the AniList login
+		if (Number.isNaN(userid)) {
 			goto(resolve('/'));
+		} else {
+			gotToken();
+		}
+	}
+
+	function readUserId(token: string) {
+		try {
+			return Number(jwtDecode<Decoded>(token).sub);
+		} catch {
+			return NaN;
 		}
 	}
 
@@ -56,7 +64,7 @@
 				<button class="btn btn-primary loading">Loading</button>
 			{:else}
 				{#if error instanceof GraphError}
-					{#each error.errors as error}
+					{#each error.errors as message}
 						<div class="alert alert-warning">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +78,7 @@
 									d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
 								/></svg
 							>
-							{error}
+							{message}
 						</div>
 					{/each}
 				{:else}
