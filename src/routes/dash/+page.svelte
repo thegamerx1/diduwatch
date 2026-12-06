@@ -8,8 +8,7 @@
 	import { getAnimeData } from '#lib/api.ts';
 
 	import AnimeItem from '#lib/AnimeItem.svelte';
-	let animeStorage: Anime[] = [];
-	let toWatch: { anime: Anime; rels: Anime[] }[] = [];
+	let toWatch: Anime[][] = [];
 
 	const FILTER_WATCH: MediaListStatus[] = ['COMPLETED', 'CURRENT', 'REPEATING'];
 	const FILTER_VALID: MediaListStatus[] = ['COMPLETED', 'REPEATING'];
@@ -53,7 +52,6 @@
 		let animes = getAnimeData($JWT.token, ids);
 		for await (let { animes: anime, progress } of animes) {
 			$barprogress = progress;
-			animeStorage = [...animeStorage, ...anime];
 			for (let anim of anime) {
 				// for every anime watched
 				if (watched.has(anim.id)) {
@@ -68,7 +66,7 @@
 					rels.forEach((x) => shown.add(x.id));
 					// add it to the list
 					if (rels.length > 0) {
-						toWatch = [...toWatch, { anime: anim, rels }];
+						toWatch = [...toWatch, rels];
 					}
 				}
 			}
@@ -84,8 +82,8 @@
 	<div
 		class="scrolly gap-2 justify-center items-start flex flex-wrap snap-y overflow-y-scroll p-3 mx-auto w-full"
 	>
-		{#each toWatch as { anime, rels }}
-			<AnimeItem {anime} {rels} />
+		{#each toWatch as rels}
+			<AnimeItem {rels} />
 		{/each}
 	</div>
 </div>

@@ -1,18 +1,5 @@
 <script lang="ts">
-	import { UserData } from '#lib/login_store.ts';
-
-	// export let cover = '',
-	// 	banner = '',
-	// 	title = '',
-	// 	episodes = 99,
-	// 	averageScore = 99,
-	// 	start: Date | undefined,
-	// 	isSub = false,
-	// 	id: number;
-
-	export let anime: Anime, rels: Anime[];
-
-	let user = $UserData.list.find((x) => x.id === anime.id);
+	export let rels: Anime[];
 
 	const anilist = (id: number) => `https://anilist.co/anime/${id}`;
 
@@ -27,7 +14,7 @@
 	<a
 		href={anilist(anime.id)}
 		target="_blank"
-		class="animation border-violet-400 border-opacity-60  border-2 flex flex-row m-1 shadow-xl w-full md:w-[452px] transition-all hover:cursor-pointer hover:shadow-2xl hover:scale-105"
+		class="border-violet-400 border-opacity-60  border-2 flex flex-row m-1 shadow-xl w-full md:w-[452px] transition-all hover:cursor-pointer hover:shadow-2xl hover:scale-105"
 	>
 		<img src={anime.cover} class="h-32 w-24 object-cover" width="auto" alt="Anime cover" />
 		<div class="p-3 text-sm overflow-hidden">
@@ -87,9 +74,6 @@
 {/each}
 
 <style>
-	.animation:hover {
-	}
-
 	.grid {
 		display: grid;
 		grid-template-columns: 18px 1fr;
