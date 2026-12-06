@@ -16,7 +16,11 @@
 	<meta property="og:url" content={SITE} />
 	<meta property="og:title" content={TITLE} />
 	<meta property="og:description" content={DESCRIPTION} />
-	<meta name="twitter:card" content="summary" />
+	<meta property="og:image" content="{SITE}og.png" />
+	<meta property="og:image:width" content="875" />
+	<meta property="og:image:height" content="455" />
+	<meta property="og:image:alt" content="Did U Watch: did you forget to watch the new seasons?" />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <div class="hero min-h-screen bg-base-200">
