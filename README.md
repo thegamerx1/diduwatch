@@ -2,7 +2,7 @@
 
 Log in with AniList and see which sequels of the anime you finished are already out and you haven't watched yet.
 
-<!-- TODO: screenshot of the /dash page with a few sequel cards, e.g. docs/screenshot.png -->
+![Dashboard listing sequels with their status, score and the anime they follow](docs/screenshot.png)
 
 ## Features
 
