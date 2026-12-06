@@ -158,11 +158,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 		episodes: number;
 		status: Status;
 		averageScore: number;
-		startDate: {
-			year: number;
-			month: number;
-			day: number;
-		};
+		startDate: FuzzyDate;
 	}
 
 	const parse = (data: {
@@ -174,7 +170,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 			id: media.id,
 			title: media.title.userPreferred,
 			status: media.status,
-			start: new Date(media.startDate.year, media.startDate.month - 1, media.startDate.day),
+			start: media.startDate,
 			averageScore: media.averageScore,
 			episodes: media.episodes,
 			cover: media.coverImage.large,
@@ -183,11 +179,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 				id: edge.node.id,
 				title: edge.node.title.userPreferred,
 				status: edge.node.status,
-				start: new Date(
-					edge.node.startDate.year,
-					edge.node.startDate.month - 1,
-					edge.node.startDate.day
-				),
+				start: edge.node.startDate,
 				averageScore: edge.node.averageScore,
 				episodes: edge.node.episodes,
 				cover: edge.node.coverImage.large,

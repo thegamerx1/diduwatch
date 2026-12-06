@@ -15,6 +15,12 @@
 	let user = $UserData.list.find((x) => x.id === anime.id);
 
 	const anilist = (id: number) => `https://anilist.co/anime/${id}`;
+
+	function released({ year, month }: FuzzyDate) {
+		if (!year) return 'Unknown';
+		if (!month) return String(year);
+		return new Date(year, month - 1).toLocaleString(undefined, { month: 'long', year: 'numeric' });
+	}
 </script>
 
 {#each rels as anime}
@@ -73,9 +79,7 @@
 					/></svg
 				>
 				<p class="mt-auto">
-					Released on {anime.start
-						? anime.start.toLocaleString('defaul', { month: 'long', year: 'numeric' })
-						: 'Unknown'}
+					Released on {released(anime.start)}
 				</p>
 			</div>
 		</div>

@@ -15,6 +15,13 @@ type Relation =
 	| 'COMPILATION'
 	| 'CONTAINS';
 
+// AniList dates can be partial: year only, year and month, or unknown
+interface FuzzyDate {
+	year: number | null;
+	month: number | null;
+	day: number | null;
+}
+
 interface Anime {
 	id: number;
 	title: string;
@@ -23,7 +30,7 @@ interface Anime {
 	episodes: number;
 	averageScore: number;
 	status: Status;
-	start: Date;
+	start: FuzzyDate;
 }
 
 interface AnimeR extends Anime {
