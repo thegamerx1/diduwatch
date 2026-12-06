@@ -6,15 +6,16 @@ Log in with AniList and see which sequels of the anime you finished are already 
 
 ## Features
 
-- Lists the sequels of anime you completed or are rewatching that aren't on your Watching, Completed or Rewatching lists
-- Only shows sequels that are airing or finished, so nothing you'd have to wait for
-- Each card shows the cover, airing status, episode count and release date
+- Lists the sequels that are already out for anime you completed or are rewatching, skipping the ones you're watching or have finished
+- Each card says which anime it follows and shows its airing status, AniList score, episode count and release date
+- Filter by airing or finished, and sort by newest, highest rated or title
+- A heart marks sequels of your AniList favourites
 - Click a card to open the anime on AniList
 - Runs entirely in your browser: it talks to AniList directly and keeps the login token in `localStorage`
 
 ## Getting started
 
-Open https://thegamerx1.github.io/diduwatch, click **Login** and authorize the app on AniList. Your sequels load on the next page.
+Open https://thegamerx1.github.io/diduwatch, click **Log in with AniList** and authorize the app on AniList. Your sequels load on the next page.
 
 ## Running locally
 
@@ -35,4 +36,6 @@ Then open http://localhost:3000 and log in.
 
 It's easy to lose track of new seasons coming out for anime you've already watched. I made this so I could log in once and see every season I'd missed.
 
-<!-- TODO: license (there is no LICENSE file yet) -->
+## License
+
+[MIT](LICENSE)
