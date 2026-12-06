@@ -10,7 +10,7 @@
 
 	let token: string;
 	let userid: number;
-	let error: any;
+	let error: unknown;
 
 	type Decoded = {
 		sub: string;
@@ -60,7 +60,7 @@
 				<button class="btn btn-primary loading">Loading</button>
 			{:else}
 				{#if error instanceof GraphError}
-					{#each error.errors as message}
+					{#each error.errors as message, i (i)}
 						<div class="alert alert-warning">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"

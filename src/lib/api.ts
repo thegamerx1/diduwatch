@@ -1,9 +1,9 @@
 export class GraphError extends Error {
 	errors: string[];
-	original: any;
+	original: unknown;
 	constructor(data: { errors: { message: string }[] }) {
 		super('Query failed');
-		this.errors = data.errors.map((err: any) => err.message);
+		this.errors = data.errors.map((err) => err.message);
 		this.original = data;
 	}
 }
@@ -21,7 +21,7 @@ export async function getUserData(token: string, userid: number) {
 	}
 	`;
 
-	let req = await makeQuery(token, query, {
+	const req = await makeQuery(token, query, {
 		id: userid
 	});
 	return {
@@ -57,10 +57,10 @@ export async function getUserAnime(token: string, userid: number) {
 			}
 		}
 	}`;
-	let req = await makeQuery(token, query, {
+	const req = await makeQuery(token, query, {
 		user: userid
 	});
-	let favs = (req.data.User.favourites.anime.nodes as { id: number }[]).map((node) => node.id);
+	const favs = (req.data.User.favourites.anime.nodes as { id: number }[]).map((node) => node.id);
 
 	interface Entry {
 		isFav: boolean;
@@ -192,7 +192,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 	let hasNextPage = true;
 	let page = 1;
 	while (hasNextPage) {
-		let req = await makeQuery(token, query, {
+		const req = await makeQuery(token, query, {
 			page: page,
 			ids: animes
 		});
@@ -205,7 +205,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 	}
 }
 
-async function makeQuery(token: string, query: string, variables: any = {}) {
+async function makeQuery(token: string, query: string, variables: Record<string, unknown> = {}) {
 	const url = 'https://graphql.anilist.co',
 		options = {
 			method: 'POST',
@@ -220,15 +220,15 @@ async function makeQuery(token: string, query: string, variables: any = {}) {
 			})
 		};
 
-	let req = await fetch(url, options);
+	const req = await fetch(url, options);
 	if (req.ok) {
-		let json = await req.json();
+		const json = await req.json();
 		if (json?.errors?.length > 0) {
 			throw new GraphError(json);
 		}
 		return json;
 	} else {
-		let json = await req.json();
+		const json = await req.json();
 		console.log(json.errors);
 		throw new GraphError(json);
 	}
