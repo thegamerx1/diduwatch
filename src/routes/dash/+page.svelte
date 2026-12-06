@@ -31,21 +31,28 @@
 			})
 			.map((x) => x.id);
 
+		const watched = new Set(
+			$UserData.list.filter((x) => FILTER_WATCH.includes(x.status)).map((x) => x.id)
+		);
+		// a sequel can be related to more than one watched anime
+		const shown = new Set<number>();
+
 		let animes = getAnimeData($JWT.token, ids);
 		for await (let { animes: anime, progress } of animes) {
 			$barprogress = progress;
 			animeStorage = [...animeStorage, ...anime];
 			for (let anim of anime) {
-				let user = $UserData.list.find((x) => x.id === anim.id);
 				// for every anime watched
-				if (user && FILTER_WATCH.includes(user.status)) {
-					// if its a sequel and it is not watched
+				if (watched.has(anim.id)) {
+					// sequels that are out and not watched, whether or not they are on the list
 					let rels = anim.relations.filter(
 						(x) =>
 							x.relationType === 'SEQUEL' &&
 							FILTER_LIVE.includes(x.status) &&
-							$UserData.list.find((y) => y.id === x.id && !FILTER_WATCH.includes(y.status))
+							!watched.has(x.id) &&
+							!shown.has(x.id)
 					);
+					rels.forEach((x) => shown.add(x.id));
 					// add it to the list
 					if (rels.length > 0) {
 						toWatch = [...toWatch, { anime: anim, rels }];
