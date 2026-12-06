@@ -1,8 +1,6 @@
 <script lang="ts">
 	export let rels: Anime[];
 
-	const anilist = (id: number) => `https://anilist.co/anime/${id}`;
-
 	function released({ year, month }: FuzzyDate) {
 		if (!year) return 'Unknown';
 		if (!month) return String(year);
@@ -10,13 +8,13 @@
 	}
 </script>
 
-{#each rels as anime}
+{#each rels as anime (anime.id)}
 	<a
-		href={anilist(anime.id)}
+		href="https://anilist.co/anime/{anime.id}"
 		target="_blank"
-		class="border-violet-400 border-opacity-60 border-2 flex flex-row m-1 shadow-xl w-full md:w-[452px] transition-all hover:cursor-pointer hover:shadow-2xl hover:scale-105"
+		class="border-violet-400 border-opacity-60 border-2 flex flex-row shadow-xl w-full md:w-[452px] transition-all hover:cursor-pointer hover:shadow-2xl hover:scale-105"
 	>
-		<img src={anime.cover} class="h-32 w-24 object-cover" width="auto" alt="Anime cover" />
+		<img src={anime.cover} class="h-32 w-24 shrink-0 object-cover" alt="Anime cover" />
 		<div class="p-3 text-sm overflow-hidden">
 			<p class="text-lg truncate block">{anime.title}</p>
 			<div class="grid px-2">
@@ -47,7 +45,7 @@
 				>
 					<polygon points="5 3 19 12 5 21 5 3" />
 				</svg>
-				<p>{anime.episodes ?? 0} Episodes</p>
+				<p>{anime.episodes ?? '?'} Episodes</p>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					width="24"
