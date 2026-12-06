@@ -196,7 +196,6 @@ export async function* getAnimeData(token: string, animes: number[]) {
 			page: page,
 			ids: animes
 		});
-		console.log(`Page ${page} ${animes.length}`);
 		hasNextPage = req.data.Page.pageInfo.hasNextPage as boolean;
 		yield {
 			animes: parse(req.data),
