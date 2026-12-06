@@ -6,6 +6,11 @@ permissions:
 on:
   push:
     branches: ['master']
+    # these don't end up in the built site
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
 
 concurrency:
   group: pages
