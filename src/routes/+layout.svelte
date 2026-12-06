@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '$lib/global.css';
+	import '#lib/global.css';
 </script>
 
 <slot />

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { UserData } from '$lib/login_store';
+	import { UserData } from '#lib/login_store.ts';
 
 	// export let cover = '',
 	// 	banner = '',

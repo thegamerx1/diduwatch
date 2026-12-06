@@ -1,9 +1,16 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
 
-/** @type {import('vite').UserConfig} */
-const config = {
+export default defineConfig(({ command }) => ({
 	server: { port: 3000 },
-	plugins: [sveltekit()]
-};
-
-export default config;
+	plugins: [
+		sveltekit({
+			adapter: adapter(),
+			paths: {
+				// GitHub Pages serves the site from /diduwatch
+				base: command === 'serve' ? '' : '/diduwatch'
+			}
+		})
+	]
+}));

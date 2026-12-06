@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { browser } from '$app/env';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
-	import { JWT, UserData } from '$lib/login_store';
-	import { getUserData, GraphError, getUserAnime } from '$lib/api';
-	import jwt_decode from 'jwt-decode';
+	import { JWT, UserData } from '#lib/login_store.ts';
+	import { getUserData, GraphError, getUserAnime } from '#lib/api.ts';
+	import { jwtDecode } from 'jwt-decode';
 
 	let token: string;
 	let userid: number;
@@ -17,14 +17,14 @@
 	};
 
 	if (browser) {
-		let params = new URLSearchParams($page.url.hash.substring(1));
+		let params = new URLSearchParams(page.url.hash.substring(1));
 		token = params.get('access_token') ?? '';
-		let decoded = jwt_decode(token) as Decoded;
+		let decoded = jwtDecode<Decoded>(token);
 		userid = Number(decoded.sub);
 		if (userid !== NaN) {
 			gotToken();
 		} else {
-			goto(`${base}/`);
+			goto(resolve('/'));
 		}
 	}
 
@@ -45,7 +45,7 @@
 		$JWT.token = token;
 		$JWT.userid = userid;
 		$JWT.valid = true;
-		goto(`${base}/dash`);
+		goto(resolve('/dash'));
 	}
 </script>
 

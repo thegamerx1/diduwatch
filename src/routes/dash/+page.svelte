@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { browser } from '$app/env';
 	import { tweened } from 'svelte/motion';
 
-	import { JWT, UserData } from '$lib/login_store';
-	import { getAnimeData } from '$lib/api';
+	import { JWT, UserData } from '#lib/login_store.ts';
+	import { getAnimeData } from '#lib/api.ts';
 
-	import AnimeItem from '$lib/AnimeItem.svelte';
+	import AnimeItem from '#lib/AnimeItem.svelte';
 	let animeStorage: Anime[] = [];
 	let toWatch: { anime: Anime; rels: Anime[] }[] = [];
 
@@ -19,7 +19,7 @@
 
 	if (browser) {
 		if (!$JWT.valid) {
-			goto(`${base}/login`);
+			goto(resolve('/login'));
 		}
 		getData();
 	}
