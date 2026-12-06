@@ -4,21 +4,28 @@ Easily find sequels of your favorite anime.
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+You need Node 22.17+ and pnpm (the version is pinned in `package.json`, so `corepack enable` picks it up).
+
+The production AniList client only redirects back to the GitHub Pages site, so local logins need your own client:
+
+1. Create one at <https://anilist.co/settings/developer> with the redirect URL `http://localhost:3000/callback/`.
+2. Put its ID in `.env.local` (ignored by git):
+
+   ```bash
+   VITE_CLIENT_ID=12345
+   ```
+
+Then install and start the dev server:
 
 ```bash
-pnpm run dev
-
-# or start the server and open the app in a new browser tab
-pnpm run dev -- --open
+pnpm install
+pnpm dev
 ```
 
 ## Building
 
-To create a production version of your app:
-
 ```bash
-pnpm run build
+pnpm build
 ```
 
-You can preview the production build with `pnpm run preview`.
+You can preview the production build with `pnpm preview`. Pushing to `master` builds and deploys to GitHub Pages.
