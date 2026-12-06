@@ -188,6 +188,7 @@ export async function* getAnimeData(token: string, animes: number[]) {
 			}))
 		}));
 	};
+	const pages = Math.max(1, Math.ceil(animes.length / MAX_QUERY));
 	let hasNextPage = true;
 	let page = 1;
 	while (hasNextPage) {
@@ -197,11 +198,11 @@ export async function* getAnimeData(token: string, animes: number[]) {
 		});
 		console.log(`Page ${page} ${animes.length}`);
 		hasNextPage = req.data.Page.pageInfo.hasNextPage as boolean;
-		page++;
 		yield {
 			animes: parse(req.data),
-			progress: (page / Math.ceil(animes.length / MAX_QUERY)) * 100
+			progress: (Math.min(page, pages) / pages) * 100
 		};
+		page++;
 	}
 }
 
