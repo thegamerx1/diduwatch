@@ -53,6 +53,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Logging in · Did U Watch</title>
+</svelte:head>
+
 <div class="hero min-h-screen bg-base-200">
 	<div class="hero-content text-center">
 		<div class="container">
