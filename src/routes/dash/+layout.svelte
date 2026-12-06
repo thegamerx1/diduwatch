@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { UserData } from '#lib/login_store.ts';
 	import { resolve } from '$app/paths';
-
-	const user = (name: any) => `https://anilist.co/user/${name}`;
 </script>
 
-<div class="h-screen flex flex-col">
+<div class="min-h-screen flex flex-col">
 	<div class="navbar bg-base-100 px-5">
 		<div class="flex-1">
 			<a class="btn btn-ghost normal-case text-xl" href={resolve('/')}>DUW</a>
@@ -36,11 +34,12 @@
 						<img src={$UserData.user?.avatar} alt="Avatar" />
 					</div>
 				</button>
-				<ul
-					tabindex="0"
-					class="menu menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52"
-				>
-					<li><a href={user($UserData.user?.name)}>{$UserData.user?.name}</a></li>
+				<ul class="menu menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52">
+					{#if $UserData.user}
+						<li>
+							<a href="https://anilist.co/user/{$UserData.user.name}">{$UserData.user.name}</a>
+						</li>
+					{/if}
 					<li><a href={resolve('/logout')}>Logout</a></li>
 				</ul>
 			</div>

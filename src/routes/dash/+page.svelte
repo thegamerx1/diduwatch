@@ -76,20 +76,18 @@
 </script>
 
 <div class="w-full h-1">
-	<div class="bg-accent h-full" style="width: {$barprogress}%" />
+	<div class="bg-accent h-full" style="width: {$barprogress}%"></div>
 </div>
 <div class="flex-1 bg-base-200">
-	<div
-		class="scrolly gap-2 justify-center items-start flex flex-wrap snap-y overflow-y-scroll p-3 mx-auto w-full"
-	>
-		{#each toWatch as rels}
+	<div class="gap-2 justify-center items-start flex flex-wrap p-3 mx-auto w-full">
+		{#each toWatch as rels (rels[0].id)}
 			<AnimeItem {rels} />
 		{/each}
 	</div>
 </div>
 <footer class="footer items-center p-4 bg-neutral text-neutral-content">
 	<div class="grid-flow-col gap-4 md:place-self-center md:justify-self-end">
-		<a href="https://github.com/thegamerx1/diduwatch">
+		<a href="https://github.com/thegamerx1/diduwatch" aria-label="Source code on GitHub">
 			<svg
 				width="24"
 				height="24"
@@ -107,21 +105,3 @@
 		</a>
 	</div>
 </footer>
-
-<style>
-	.scrolly {
-		scrollbar-color: red white;
-		scrollbar-width: thin;
-	}
-	.scrolly::-webkit-scrollbar {
-		height: 2px;
-		border-radius: 5px;
-	}
-	.scrolly::-webkit-scrollbar-track {
-		background-color: var(--n);
-	}
-	.scrolly::-webkit-scrollbar-thumb {
-		background-color: var(--p);
-		border-radius: 5px;
-	}
-</style>
